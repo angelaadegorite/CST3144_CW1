@@ -36,6 +36,22 @@
             <section class="sort-section">
                 <div class="sort">
                     <h2>Sort Lessons </h2>
+
+                    <!-- Teacher Selection -->
+                     <div class="teacher-filter">
+                         <label for="teacherSelect">Choose a Teacher</label>
+                         <select id="teacherSelect" v-model="selectedTeacher">
+                            <option value="">All Teachers</option>
+                             <option
+                              v-for="teacher in teachers"
+                              :key="teacher._id"
+                              :value="teacher._id">
+                              {{ teacher.firstName }} {{ teacher.lastName }}
+                            </option>
+                         </select>
+                        </div>
+
+
                     <div class="criteria">
                         <input type="radio" id="subject" value="subject" v-model="sortBy">
                         <label for="subject" class="checkbox-text">By Subject</label>
@@ -154,6 +170,8 @@
                 header: "Angie's Room",
                 checkout: "Checkout Page",
                 lessons: [],
+                teachers: [],
+                selectedTeacher: '',
                 showLessons: true,
                 cart: [],
 
@@ -170,12 +188,20 @@
                 orderPlaced: false
             },
             created() {
+                //retrieve lessons
                 fetch('https://cst3144-cw1-7apd.onrender.com/lessons')
                 .then(response => response.json())
                 .then(data => {this.lessons = data;
         });
+        // Retrieve teachers
+ fetch('http://localhost:3000/teachers')
+    .then(response => response.json())
+    .then(data => {
+        this.teachers = data;
+    });
 
 },
+
             methods: {
                 //search challenge
                 searchFromBackend() {
@@ -185,7 +211,7 @@
                     .then(data => {
                         this.searchResults = data;
                         this.searchActive = true;
-
+                    
     });
 
 },
@@ -282,9 +308,26 @@
                 // Search + sort in one place, so it always reflects the current checkbox state
                 searchLessons() {
                     const term = this.searchTerm.trim().toLowerCase();
-                    const result = this.searchActive
+                    let result = this.searchActive
                     ? [...this.searchResults]
                     : [...this.lessons];
+
+                    // Filter lessons by selected teacher
+if (this.selectedTeacher) {
+
+    const teacher = this.teachers.find(
+        t => t._id === this.selectedTeacher
+    );
+
+    if (teacher) {
+
+        result = result.filter(lesson =>
+            teacher.lessonIDs.includes(lesson.id)
+        );
+
+    }
+
+}
 
                    result.sort((a, b) => {
                     const diff = this.sortFunction(
@@ -311,3 +354,4 @@
     </script>
 </body>
 </html>
+
