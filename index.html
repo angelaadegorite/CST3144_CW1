@@ -189,12 +189,12 @@
             },
             created() {
                 //retrieve lessons
-                fetch('https://cst3144-cw1-7apd.onrender.com/lessons')
+                fetch('https://m00994752-after-school.onrender.com/lessons')
                 .then(response => response.json())
                 .then(data => {this.lessons = data;
         });
         // Retrieve teachers
- fetch('http://localhost:3000/teachers')
+ fetch('https://m00994752-after-school.onrender.com/teachers')
     .then(response => response.json())
     .then(data => {
         this.teachers = data;
@@ -205,7 +205,7 @@
             methods: {
                 //search challenge
                 searchFromBackend() {
-                    fetch('https://cst3144-cw1-7apd.onrender.com/search?q=' +
+                    fetch('https://m00994752-after-school.onrender.com/search?q=' +
                     encodeURIComponent(this.searchTerm))
                     .then(response => response.json())
                     .then(data => {
@@ -265,7 +265,7 @@
                         const lesson = this.lessons.find(l => l.id === id);
                         if (lesson) {
                             lesson.availability--;
-                            fetch(`https://cst3144-cw1-7apd.onrender.com/lessons/${lesson.id}`, {
+                            fetch(`https://m00994752-after-school.onrender.com/lessons/${lesson.id}`, {
                                 method: 'PUT',
                                 headers: {
                                     'Content-Type': 'application/json'
@@ -276,7 +276,7 @@
                             });
                         }
                     });
-                    fetch('https://cst3144-cw1-7apd.onrender.com/orders', {
+                    fetch('https://m00994752-after-school.onrender.com/orders', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'
