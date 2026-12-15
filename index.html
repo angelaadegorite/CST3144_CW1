@@ -99,7 +99,6 @@
 
                             <div class="message">
                                 <span v-if="spacesLeft(lesson) === 0">Sold out!</span>
-                                <span v-else-if="spacesLeft(lesson) <= 5">Almost Sold Out! {{spacesLeft(lesson)}} Spaces Left!</span>
                             </div>
                         </div>
                     </div>
@@ -193,15 +192,15 @@
                 fetch('https://m00994752-after-school.onrender.com/lessons')
                 .then(response => response.json())
                 .then(data => {this.lessons = data;
-        });
-        // Retrieve teachers
- fetch('https://m00994752-after-school.onrender.com/teachers')
-    .then(response => response.json())
-    .then(data => {
-        this.teachers = data;
-    });
-
-},
+                 });
+                 
+                 // Retrieve teachers
+                 fetch('https://m00994752-after-school.onrender.com/teachers')
+                 .then(response => response.json())
+                 .then(data => {
+                    this.teachers = data;
+                });
+            },
 
             methods: {
                 //search challenge
@@ -314,10 +313,9 @@
                     : [...this.lessons];
 
                     // Filter lessons by selected teacher
-if (this.selectedTeacher) {
-
-    const teacher = this.teachers.find(
-        t => t._id === this.selectedTeacher
+                    if (this.selectedTeacher) {
+                        const teacher = this.teachers.find(
+                            t => t._id === this.selectedTeacher
     );
 
     if (teacher) {
