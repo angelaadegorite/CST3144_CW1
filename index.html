@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Angela's Activity Room</title>
+    <title>Angie's Room</title>
     <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
     <script src="lesson.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Rubik:ital@0;1&display=swap" rel="stylesheet">
@@ -18,14 +18,12 @@
             </div>
 
             <div class="nav-items">
-                <div class="search">
-                    <!-- Results filter live as you type (v-model), so the button is optional -->
+                <div class="search"  v-if="showLessons">
                     <input type="text" placeholder="Search Lessons" class="search-bar" v-model="searchTerm">
-                    <button class="search-button">Search</button>
+                    <button class="search-button" v-on:click="searchFromBackend">Search</button>
                 </div>
             </div>
 
-            <!-- One button that toggles between the lessons page and the cart page -->
             <div class="cart-buttons">
                 <button class="show-checkout" v-on:click="toggleView" :disabled="showLessons && cart.length === 0">
                     {{ showLessons ? 'View Cart (' + cart.length + ')' : 'Back to Lessons' }}
@@ -37,35 +35,33 @@
         <div class="show-lesson" v-if="showLessons">
             <section class="sort-section">
                 <div class="sort">
-                    <h2>Apply Filters</h2>
+                    <h2>Sort Lessons </h2>
+                    <div class="criteria">
+                        <input type="radio" id="subject" value="subject" v-model="sortBy">
+                        <label for="subject" class="checkbox-text">By Subject</label>
+                    </div>
+                    <div class="criteria">
+                        <input type="radio" id="location" value="location" v-model="sortBy">
 
-                    <div class="criteria">
-                        <input type="checkbox" id="sortSubject" v-model="sortBySubject">
-                        <label for="sortSubject" class="checkbox-text">By Subject</label>
+                        <label for="location" class="checkbox-text">By Location</label>
                     </div>
                     <div class="criteria">
-                        <input type="checkbox" id="sortLocation" v-model="sortByLocation">
-                        <label for="sortLocation" class="checkbox-text">By Location</label>
+                        <input type="radio" id="price" value="price" v-model="sortBy">
+                        <label for="price" class="checkbox-text">By Price</label>
                     </div>
                     <div class="criteria">
-                        <input type="checkbox" id="sortPrice" v-model="sortByPrice">
-                        <label for="sortPrice" class="checkbox-text">By Price</label>
-                    </div>
-                    <div class="criteria">
-                        <input type="checkbox" id="sortAvailability" v-model="sortByAvailability">
-                        <label for="sortAvailability" class="checkbox-text">By Availability</label>
-                    </div>
-
-                    <div class="order">
-                        <div class="criteria">
-                            <input type="checkbox" id="orderAsc" v-model="ascending">
-                            <label for="orderAsc" class="checkbox-text">Ascending Order</label>
-                        </div>
-                        <div class="criteria">
-                            <input type="checkbox" id="orderDesc" v-model="descending">
-                            <label for="orderDesc" class="checkbox-text">Descending Order</label>
-                        </div>
-                    </div>
+                        <input type="radio" id="availability" value="availability" v-model="sortBy">
+                        <label for="availability" class="checkbox-text">By Availability</label>
+                 </div>
+                 <div class="criteria">
+                    <input type="radio" id="ascending" value="ascending" v-model="sortOrder">
+                    <label for="ascending" class="checkbox-text">Ascending Order</label>
+                </div>
+                <div class="criteria">
+                    <input type="radio" id="descending" value="descending" v-model="sortOrder">
+                    <label for="descending" class="checkbox-text">Descending Order</label>
+                </div>
+                    
                 </div>
             </section>
 
@@ -85,11 +81,9 @@
                             </div>
                             <button class="add-to-cart-button" v-on:click="addToCart(lesson)" :disabled="!canAddToCart(lesson)">Add to Cart</button>
 
-                            <!-- v-if must come first, then v-else-if, then v-else, as direct siblings -->
                             <div class="message">
                                 <span v-if="spacesLeft(lesson) === 0">Sold out!</span>
-                                <span v-else-if="spacesLeft(lesson) <= 5">Hurry now! {{spacesLeft(lesson)}} Spaces Left!</span>
-                                <span v-else>Spaces Available! Buy Now!</span>
+                                <span v-else-if="spacesLeft(lesson) <= 5">Almost Sold Out! {{spacesLeft(lesson)}} Spaces Left!</span>
                             </div>
                         </div>
                     </div>
@@ -98,7 +92,7 @@
         </div>
 
         <!-- Checkout page -->
-        <div class="showCheckout" v-else>
+        <div class="showCheckout" v-else-if="!orderPlaced">
             <h2 class="title">{{checkout}}</h2>
 
             <div class="cart-items">
@@ -127,44 +121,74 @@
                 <div class="details-input">
                     <h2 class="order-title">Please enter Order Details</h2>
 
-                    <label for="customerName">Customer Name</label> <br>
-                    <input type="text" id="customerName" v-model="customerName"> <br>
-                    <span class="message" v-if="!isValidText()">Please enter your name (letters only, 3 to 15 characters).</span><br>
-
-                    <label for="customerNumber">Phone Number</label> <br>
-                    <input type="tel" id="customerNumber" v-model="customerNumber"> <br>
-                    <span class="message" v-if="!isValidNumber()">Please enter your complete phone number (11 digits only).</span>
+                     <label for="customerName">Customer Name</label><br>
+                     <input
+                     type="text"
+                     id="customerName"
+                      v-model="customerName"
+                      placeholder="Enter 3-15 letters only">
+                      <br>
+                   
+                      <label for="customerNumber">Phone Number</label><br>
+                      <input
+                      type="tel"
+                      id="customerNumber"
+                      v-model="customerNumber"
+                      placeholder="Enter 11 digit phone number">
+                      <br>
                 </div>
 
-                <button class="place-order" v-on:click="checkOut" :disabled="!showCheckoutButton()">Buy Now!</button>
+                <button class="place-order" v-on:click="checkOut" :disabled="!showCheckoutButton() || orderPlaced">Order</button>
             </div>
         </div>
+    <div class="order-complete" v-if="orderPlaced">
+        <h2>Thank You for Shopping with Angie's Room!</h2>
+        <p>Your order has been placed successfully.</p>
     </div>
 
+    <!---Script-->
     <script>
         let app = new Vue({
             el: '#app',
             data: {
-                header: "Angela's Activity Room",
+                header: "Angie's Room",
                 checkout: "Checkout Page",
-                lessons: lessons,
+                lessons: [],
                 showLessons: true,
                 cart: [],
 
-                sortByPrice: false,
-                sortBySubject: false,
-                sortByLocation: false,
-                sortByAvailability: false,
-
-                ascending: false,
-                descending: false,
+                sortBy: 'subject',
+                sortOrder: 'ascending',
 
                 searchTerm: '',
+                searchResults: [],
+                searchActive: false,
+
+
                 customerName: '',
-                customerNumber: ''
+                customerNumber: '',
+                orderPlaced: false
             },
+            created() {
+                fetch('https://cst3144-cw1-7apd.onrender.com/lessons')
+                .then(response => response.json())
+                .then(data => {this.lessons = data;
+        });
+
+},
             methods: {
-                // How many of this lesson are currently in the cart
+                //search challenge
+                searchFromBackend() {
+                    fetch('https://cst3144-cw1-7apd.onrender.com/search?q=' +
+                    encodeURIComponent(this.searchTerm))
+                    .then(response => response.json())
+                    .then(data => {
+                        this.searchResults = data;
+                        this.searchActive = true;
+
+    });
+
+},
                 cartCount(id) {
                     let count = 0;
                     for (let i = 0; i < this.cart.length; i++) {
@@ -174,7 +198,7 @@
                     }
                     return count;
                 },
-                // Spaces remaining after accounting for what's in the cart
+               
                 spacesLeft(lesson) {
                     return lesson.availability - this.cartCount(lesson.id);
                 },
@@ -194,6 +218,10 @@
                 },
                 toggleView() {
                     this.showLessons = !this.showLessons;
+                    if (this.showLessons) {
+                        this.orderPlaced = false;
+
+    }
                 },
                 showCheckoutButton() {
                     return this.isValidNumber() && this.isValidText();
@@ -211,11 +239,30 @@
                         const lesson = this.lessons.find(l => l.id === id);
                         if (lesson) {
                             lesson.availability--;
+                            fetch(`https://cst3144-cw1-7apd.onrender.com/lessons/${lesson.id}`, {
+                                method: 'PUT',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify({
+                                    availability: lesson.availability
+                                })
+                            });
                         }
                     });
-                    alert("Order Placed");
-                    this.cart = [];            // the cart watcher sends the user back to the lessons page
-                    this.showLessons = true;
+                    fetch('https://cst3144-cw1-7apd.onrender.com/orders', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+},
+                body: JSON.stringify({
+                name: this.customerName,
+                phone: this.customerNumber,
+                lessons: this.cart
+            })
+        });
+                    this.orderPlaced = true;
+                    this.cart = [];           
                     this.customerName = '';
                     this.customerNumber = '';
                 },
@@ -223,7 +270,8 @@
                     if (typeof a === 'string' && typeof b === 'string') {
                         return a.localeCompare(b);
                     }
-                    return a - b;
+                    return a - b
+                    ;
                 }
             },
             computed: {
@@ -234,41 +282,27 @@
                 // Search + sort in one place, so it always reflects the current checkbox state
                 searchLessons() {
                     const term = this.searchTerm.trim().toLowerCase();
-                    const result = this.lessons.filter(lesson =>
-                        lesson.subject.toLowerCase().includes(term)
+                    const result = this.searchActive
+                    ? [...this.searchResults]
+                    : [...this.lessons];
+
+                   result.sort((a, b) => {
+                    const diff = this.sortFunction(
+                        a[this.sortBy],
+                        b[this.sortBy]
                     );
+                    return this.sortOrder === 'descending'
+                    ? -diff
+                    : diff;
+                });
 
-                    // Chosen sort keys, in priority order
-                    const keys = [];
-                    if (this.sortBySubject) keys.push('subject');
-                    if (this.sortByLocation) keys.push('location');
-                    if (this.sortByPrice) keys.push('price');
-                    if (this.sortByAvailability) keys.push('availability');
-
-                    const direction = this.descending ? -1 : 1;
-                    if (keys.length) {
-                        result.sort((a, b) => {
-                            for (const key of keys) {
-                                const diff = this.sortFunction(a[key], b[key]);
-                                if (diff !== 0) return diff * direction;
-                            }
-                            return 0;
-                        });
-                    }
                     return result;
                 }
             },
             watch: {
-                // Keep ascending/descending mutually exclusive
-                ascending(value) {
-                    if (value) this.descending = false;
-                },
-                descending(value) {
-                    if (value) this.ascending = false;
-                },
                 // If the cart becomes empty, don't leave the user stuck on the checkout page
                 cart() {
-                    if (this.cart.length === 0) {
+                    if (this.cart.length === 0 && !this.orderPlaced) {
                         this.showLessons = true;
                     }
                 }
