@@ -365,7 +365,11 @@ body{
     background: #c76084;
     transform: scale(1.05);
 }
-
+.place-order:disabled {
+    background-color: #ccc;
+    color: #888;
+    cursor: not-allowed;
+}
 
 
 
